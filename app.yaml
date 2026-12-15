@@ -1,5 +1,5 @@
 kind: wasmer.io/App.v0
-owner: ilhmpngstu
+owner: ilhampangestu612
 name: uas-rekayasaweb-merchandise-251011700008
 package: .
 debug: false
@@ -17,3 +17,5 @@ capabilities:
   instaboot:
     requests:
       - path: /
+  database:
+    engine: mysql
