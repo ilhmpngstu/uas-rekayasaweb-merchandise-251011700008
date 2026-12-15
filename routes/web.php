@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MerchandiseController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // Halaman Frontend Publik (dapat diakses tanpa login)
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -20,3 +21,14 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('/merchandise/export-pdf', [MerchandiseController::class, 'exportPdf'])->name('merchandise.export-pdf');
     Route::resource('merchandise', MerchandiseController::class);
 });
+
+// Fallback media storage jika symlink public/storage tidak tersedia (mis. Wasmer Edge)
+Route::get('/storage/{path}', function (string $path) {
+    $cleanPath = ltrim($path, '/');
+
+    if (str_contains($cleanPath, '..') || ! Storage::disk('public')->exists($cleanPath)) {
+        abort(404);
+    }
+
+    return Storage::disk('public')->response($cleanPath);
+})->where('path', '.*');

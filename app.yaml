@@ -1,0 +1,19 @@
+kind: wasmer.io/App.v0
+owner: ilhmpngstu
+name: uas-rekayasaweb-merchandise-251011700008
+package: .
+debug: false
+
+env:
+  APP_NAME: "MerchEvent UNPAM"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  LOG_CHANNEL: stderr
+  SESSION_DRIVER: database
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+
+capabilities:
+  instaboot:
+    requests:
+      - path: /
