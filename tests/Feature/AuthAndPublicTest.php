@@ -90,5 +90,12 @@ class AuthAndPublicTest extends TestCase
 
         $this->post('/logout')->assertRedirect('/');
         $this->assertGuest();
+
+        $this->post('/login', [
+            'username' => 'ilhampangestu612@gmail.com',
+            'password' => 'admin123',
+        ])->assertRedirect('/admin/dashboard');
+
+        $this->assertAuthenticated();
     }
 }

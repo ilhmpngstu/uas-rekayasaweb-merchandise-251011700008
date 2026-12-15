@@ -25,6 +25,15 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        User::updateOrCreate(
+            ['username' => 'ilhampangestu612@gmail.com'],
+            [
+                'name' => 'Ilham Pangestu',
+                'email' => 'ilhampangestu612@gmail.com',
+                'password' => Hash::make('admin123'),
+            ]
+        );
+
         $this->call([
             MerchandiseSeeder::class,
         ]);
