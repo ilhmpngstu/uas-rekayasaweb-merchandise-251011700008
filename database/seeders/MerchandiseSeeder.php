@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Merchandise;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 
 class MerchandiseSeeder extends Seeder
 {
@@ -13,7 +13,7 @@ class MerchandiseSeeder extends Seeder
      */
     public function run(): void
     {
-        Storage::disk('public')->makeDirectory('merchandise');
+        File::ensureDirectoryExists(public_path('images/merchandise'));
 
         $items = [
             [
@@ -24,7 +24,7 @@ class MerchandiseSeeder extends Seeder
                 'stok' => 45,
                 'kategori' => 'Apparel',
                 'deskripsi' => 'Kaos katun combed 24s edisi terbatas UNPAM Tech Fest 2026 dengan sablon plastisol premium.',
-                'filename' => 'merchandise/kaos-tech-fest.png',
+                'filename' => 'images/merchandise/kaos-tech-fest.png',
                 'colors' => [[30, 64, 175], [59, 130, 246]],
                 'label' => 'KAOS TECH FEST',
             ],
@@ -36,7 +36,7 @@ class MerchandiseSeeder extends Seeder
                 'stok' => 80,
                 'kategori' => 'Aksesoris',
                 'deskripsi' => 'Tote bag kanvas tebal dilengkapi resleting dan saku dalam untuk laptop 14 inci.',
-                'filename' => 'merchandise/totebag-si.png',
+                'filename' => 'images/merchandise/totebag-si.png',
                 'colors' => [[15, 118, 110], [20, 184, 166]],
                 'label' => 'TOTE BAG SI',
             ],
@@ -48,7 +48,7 @@ class MerchandiseSeeder extends Seeder
                 'stok' => 30,
                 'kategori' => 'Drinkware',
                 'deskripsi' => 'Tumbler vacuum insulated 500ml menjaga suhu panas dan dingin hingga 12 jam.',
-                'filename' => 'merchandise/tumbler-dies.png',
+                'filename' => 'images/merchandise/tumbler-dies.png',
                 'colors' => [[180, 83, 9], [245, 158, 11]],
                 'label' => 'TUMBLER 500ML',
             ],
@@ -60,7 +60,7 @@ class MerchandiseSeeder extends Seeder
                 'stok' => 150,
                 'kategori' => 'Aksesoris',
                 'deskripsi' => 'Lanyard bahan tisu halus dua sisi lengkap dengan card holder kulit sintetis.',
-                'filename' => 'merchandise/lanyard-filkom.png',
+                'filename' => 'images/merchandise/lanyard-filkom.png',
                 'colors' => [[109, 40, 217], [139, 92, 246]],
                 'label' => 'LANYARD FILKOM',
             ],
@@ -72,7 +72,7 @@ class MerchandiseSeeder extends Seeder
                 'stok' => 8,
                 'kategori' => 'Apparel',
                 'deskripsi' => 'Hoodie fleece premium hangat dengan bordir logo Pamulang Informatics Cup di dada.',
-                'filename' => 'merchandise/hoodie-cup.png',
+                'filename' => 'images/merchandise/hoodie-cup.png',
                 'colors' => [[190, 18, 60], [244, 63, 94]],
                 'label' => 'HOODIE CUP',
             ],
@@ -84,20 +84,22 @@ class MerchandiseSeeder extends Seeder
                 'stok' => 65,
                 'kategori' => 'Stationery',
                 'deskripsi' => 'Buku catatan A5 100 lembar kertas cream 80gsm beserta pulpen metal eksklusif.',
-                'filename' => 'merchandise/notebook-set.png',
+                'filename' => 'images/merchandise/notebook-set.png',
                 'colors' => [[51, 65, 85], [100, 116, 139]],
                 'label' => 'NOTEBOOK SET',
             ],
         ];
 
         foreach ($items as $item) {
-            $this->generatePlaceholderPng(
-                $item['filename'],
-                $item['id_barang'],
-                $item['label'],
-                $item['colors'][0],
-                $item['colors'][1]
-            );
+            if (! is_file(public_path($item['filename']))) {
+                $this->generatePlaceholderPng(
+                    $item['filename'],
+                    $item['id_barang'],
+                    $item['label'],
+                    $item['colors'][0],
+                    $item['colors'][1]
+                );
+            }
 
             Merchandise::updateOrCreate(
                 ['id_barang' => $item['id_barang']],
@@ -148,7 +150,7 @@ class MerchandiseSeeder extends Seeder
         imagestring($img, 5, (int) (($width - strlen($titleText) * 9) / 2), 195, $titleText, $white);
         imagestring($img, 3, (int) (($width - strlen($subText) * 7) / 2), 245, $subText, $white);
 
-        $fullPath = Storage::disk('public')->path($relativePath);
+        $fullPath = public_path($relativePath);
         imagepng($img, $fullPath);
         imagedestroy($img);
     }

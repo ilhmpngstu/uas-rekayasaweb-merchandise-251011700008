@@ -42,11 +42,16 @@ class Merchandise extends Model
             return $this->gambar;
         }
 
-        return asset('storage/' . ltrim($this->gambar, '/'));
+        $clean = ltrim($this->gambar, '/');
+        if (str_starts_with($clean, 'images/')) {
+            return asset($clean);
+        }
+
+        return asset('storage/' . $clean);
     }
 
     /**
-     * Path absolut file gambar di storage untuk kebutuhan render PDF.
+     * Path absolut file gambar untuk kebutuhan render PDF.
      */
     public function getGambarPathAttribute(): ?string
     {
@@ -54,9 +59,16 @@ class Merchandise extends Model
             return null;
         }
 
+        $clean = ltrim($this->gambar, '/');
+        if (str_starts_with($clean, 'images/')) {
+            $publicPath = public_path($clean);
+
+            return is_file($publicPath) ? $publicPath : null;
+        }
+
         $disk = Storage::disk('public');
 
-        return $disk->exists($this->gambar) ? $disk->path($this->gambar) : null;
+        return $disk->exists($clean) ? $disk->path($clean) : null;
     }
 
     /**
